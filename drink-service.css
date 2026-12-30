@@ -1,0 +1,25 @@
+.drink-service{position:relative;margin-right:auto;align-self:stretch;display:flex;align-items:center;z-index:80}
+.order-bell{width:56px;height:44px;padding:0!important;border:1px solid #c7a77a;background:radial-gradient(ellipse at 30% 15%,#fff9e8,#ead6ae);border-radius:45% 43% 38% 42%;box-shadow:0 3px 0 #c9ac8245;transition:transform .2s,box-shadow .2s}
+.order-bell svg{display:block;width:51px;height:43px;margin:auto;filter:drop-shadow(0 2px 1px #89623c30)}
+.order-bell:hover{transform:rotate(-5deg) translateY(-2px);box-shadow:0 5px 0 #c9ac8245}.order-bell:active{transform:translateY(2px) scale(.95)}
+.order-bell:focus-visible,.drink-options button:focus-visible{outline:2px dashed #8e7953;outline-offset:3px}
+.order-bell[aria-busy=true]{opacity:.65}
+.drink-menu{position:absolute;top:calc(100% + 8px);left:0;width:min(310px,calc(100vw - 44px));padding:12px;box-sizing:border-box;border:1px solid #d0b68d;border-radius:17px 14px 18px 13px;background:#fff8e9;box-shadow:0 8px 25px #79572e30}
+.drink-menu[hidden]{display:none}.drink-menu p{margin:0 0 8px;text-align:center;font:17px Georgia;color:#756046}
+.drink-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.drink-options button{display:flex;flex-direction:column;align-items:center;padding:5px!important;min-height:106px;border:1px solid #dbc5a4;border-radius:11px;background:#faf0de;font:14px Georgia!important;transition:transform .18s,background .18s}.drink-options button:hover{transform:translateY(-3px);background:#f0e4c9}.drink-options button:active{transform:scale(.95)}.drink-options button:disabled{opacity:.5}.drink-options button[aria-pressed=true]{border-color:#8c9870;background:#eceddc}.drink-options img{width:100%;height:72px;object-fit:contain}
+.drink-status{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#panel[data-section=leisure]{position:fixed;overflow:hidden}
+.drink-serving-overlay{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:60;border-radius:inherit}
+.drink-carrier{position:absolute;pointer-events:none;will-change:transform}
+.carried-drink{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(3px 7px 5px #68482b30)}
+.serving-paw{position:absolute;height:auto;max-width:none;filter:drop-shadow(0 3px 2px #67432120)}
+#scene-cup[data-drink=milk] .warm-steam{display:none}
+#scene-cup[data-drink=milk]{transform:none}
+@media(prefers-reduced-motion:reduce){.order-bell,.drink-options button{transition:none}.order-bell:hover{transform:none}}
+/* Keep the served art and the carried art at the same angle and proportions. */
+#scene-cup{transform:none}
+
+/* Forearm sits behind the vessel; only the curled paw overlaps the grip. */
+.serving-paw.grip-front{clip-path:inset(81% 0 0 0);filter:none}
+
+.drink-at-rest{inset:auto;position:absolute}.drink-at-rest[hidden]{display:none}

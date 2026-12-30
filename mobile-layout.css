@@ -1,0 +1,45 @@
+.room-pan-hint{display:none}
+@media(max-width:650px){
+.room-viewport{width:100%;overflow-x:auto;overscroll-behavior-x:contain;touch-action:pan-x pan-y;scrollbar-width:thin;scrollbar-color:#b6a27b #f5ead6}
+.room-viewport .scene{width:max(780px,190vw);max-width:none;margin-top:0}
+.room-viewport .scene .hotspot{font-size:16px;padding:11px 22px 11px 34px;min-height:48px}
+.room-viewport .scene .hotspot::before{font-size:21px;left:11px}
+.room-pan-hint{display:block;text-align:center;font:12px/1.5 system-ui;color:#89765b;margin:12px}
+#panel[data-section=gallery] #content{display:block;overflow-y:auto;height:calc(100% - 52px)}
+#panel[data-section=gallery] .page-heading{margin:18px 0 24px}
+#panel[data-section=gallery] .featured{overflow:visible;display:flex;flex-direction:column;margin-bottom:28px}
+#panel[data-section=gallery] .feature-image{width:100%;height:auto;flex:none}
+#panel[data-section=gallery] .feature-image img{height:220px;max-height:none}
+#panel[data-section=gallery] .featured>div{width:100%}
+#panel[data-section=gallery] .featured p{display:block}
+#panel[data-section=gallery] .collection-scroll{overflow:visible;padding:0}
+#panel[data-section=gallery] .portfolio-grid img{height:150px}
+#panel[data-section=leisure]{padding:10px;background:#faf1df;border:1px solid #d5b98f;border-radius:18px}
+#panel[data-section=leisure] #content{overflow-x:hidden;overflow-y:auto;padding:12px 0;height:calc(100% - 52px)}
+}
+/* V30: original illustrated book, cropped to its full spread on phones. */
+@media(max-width:650px){
+#panel[data-section=leisure] .diary-viewport{width:100%;overflow:hidden;border-radius:12px}
+#panel[data-section=leisure] .diary-scene{min-width:0;width:147%;margin-left:-19.4%;aspect-ratio:3/2;border-radius:0}
+#panel[data-section=leisure] .book-greeting{font-size:11px;overflow-y:auto;overscroll-behavior:contain;padding:0 2px;height:39%}
+#panel[data-section=leisure] .book-greeting small{font-size:7px;letter-spacing:.03em}
+#panel[data-section=leisure] .book-greeting h2{font-size:12px;line-height:1.25;margin:5px 0}
+#panel[data-section=leisure] .book-greeting p{font-size:11px;line-height:1.35;margin:5px 0}
+#panel[data-section=leisure] .book-writing label{font-size:12px;line-height:1.2}
+#panel[data-section=leisure] textarea{font-size:16px;line-height:1.4;padding:3px}
+#panel[data-section=leisure] .scene-sticker,#panel[data-section=leisure] .drag-sticker{font-size:25px}
+#panel[data-section=leisure] .scene-sticker{min-width:44px;min-height:44px}
+#panel[data-section=leisure] .book-corner{min-height:44px}
+#panel[data-section=leisure] .diary-controls{justify-content:space-between;gap:5px;margin:12px 0}
+#panel[data-section=leisure] .diary-controls button{min-height:44px;font-size:12px;padding:8px}
+#panel[data-section=leisure] .diary-help::before{content:none}
+.original-mobile-tools{display:grid;grid-template-columns:85px minmax(0,1fr);gap:8px;align-items:center;margin-bottom:10px;padding:8px;border-radius:14px;background:#ecd4b2}
+.original-mobile-coffee{position:relative;width:85px;height:108px;display:grid;place-items:center}
+.original-mobile-tools #scene-cup{position:relative!important;left:auto!important;top:auto!important;width:85px!important;height:85px;transform:none;touch-action:auto}
+.original-mobile-tools #add-cup{position:relative;left:auto;top:auto;font-size:12px;min-height:44px;padding:8px}
+.original-mobile-tools #scene-tray{position:relative;left:auto;top:auto;width:auto;height:auto;transform:none;display:grid;grid-template-columns:repeat(3,minmax(44px,1fr));gap:2px;padding:6px;border:3px solid #d6bd98;border-radius:15px;background:#fff6e6;overflow:visible}
+.original-mobile-tools #scene-tray small{position:static;grid-column:1/-1;font-size:10px}
+.original-mobile-tools #scene-tray button:nth-of-type(n){position:static;left:auto;right:auto;top:auto;font-size:25px;min-width:44px;min-height:44px;transform:none}
+.original-mobile-tools .warm-steam{display:none}
+@media(max-width:360px){.original-mobile-tools{grid-template-columns:65px minmax(0,1fr);padding:5px;gap:5px}.original-mobile-coffee,.original-mobile-tools #scene-cup{width:65px!important}}
+}
