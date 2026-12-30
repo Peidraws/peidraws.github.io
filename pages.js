@@ -46,13 +46,26 @@ function setupReview(section){
 function animateWelcomeRabbit(){
  const art=content.querySelector('.rabbit-continuous-art'),map=content.querySelector('#rabbit-motion-map');
  if(!art||!map)return;
+ // Mobile WebKit can flicker when an SVG feImage is replaced with a new
+ // data URL every frame. Use a pre-rendered transparent looping image
+ // instead; retain the original resting artwork until the loop decodes.
+ if(matchMedia('(max-width: 650px), (pointer: coarse)').matches){
+  const svg=art.closest('svg'),motionQuery=matchMedia('(prefers-reduced-motion: reduce)');
+  if(!svg||motionQuery.matches)return;
+  const img=new Image();img.className='welcome-rabbit-art';img.alt='';img.setAttribute('aria-hidden','true');img.decoding='async';
+  img.onload=()=>{if(svg.isConnected&&panel.open&&!motionQuery.matches)svg.replaceWith(img)};
+  const onMotionChange=()=>{if(motionQuery.matches&&img.isConnected)img.replaceWith(svg);else if(!motionQuery.matches&&svg.isConnected&&img.complete&&img.naturalWidth&&panel.open)svg.replaceWith(img)};
+  if(motionQuery.addEventListener){motionQuery.addEventListener('change',onMotionChange);panel.addEventListener('close',()=>motionQuery.removeEventListener('change',onMotionChange),{once:true})}
+  img.src='assets/rabbit-welcome-mobile-v36.webp';
+  return;
+ }
  const canvas=document.createElement('canvas');canvas.width=328;canvas.height=300;
  const ctx=canvas.getContext('2d'),pixels=ctx.createImageData(328,300),weights=[];
  function smooth(a,b,x){const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)}
  function bump(x,y,cx,cy,rx,ry){const r=((x-cx)/rx)**2+((y-cy)/ry)**2;return r<1?(1-r)**3:0}
  for(let y=0;y<300;y++)for(let x=0;x<328;x++){const xx=x*4,yy=y*1199/300;weights.push([bump(xx,yy,575,120,175,285),bump(xx,yy,880,375,200,155),smooth(835,900,xx)*smooth(710-Math.max(0,xx-865)*1.3,750-Math.max(0,xx-865)*1.3,yy)*(1-smooth(875,930,yy)),(1-smooth(675,790,yy)),xx,yy])}
  let elapsed=0,last=performance.now(),painted=0;
- function frame(now){if(!art.isConnected)return;const delta=Math.min(100,now-last);last=now;
+ function frame(now){if(!art.isConnected||!panel.open)return;const delta=Math.min(100,now-last);last=now;
  const still=matchMedia('(prefers-reduced-motion:reduce)').matches||document.body.classList.contains('paused');
  if(still){art.removeAttribute('filter');requestAnimationFrame(frame);return}
  elapsed+=delta;if(now-painted<50){requestAnimationFrame(frame);return}painted=now;
