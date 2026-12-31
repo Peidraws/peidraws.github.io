@@ -1,7 +1,17 @@
 const $=s=>document.querySelector(s);let language='en',paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const copy={en:['Meet Pei','Leisure','Gallery','Back to room','Pause motion','Resume motion'],zh:['認識 Pei','休閒時光','畫廊','返回房間','暫停動畫','播放動畫'],ja:['Peiについて','くつろぎ','ギャラリー','部屋に戻る','動きを止める','動きを再開']};
 function motion(){document.body.classList.toggle('paused',matchMedia('(prefers-reduced-motion: reduce)').matches)}motion();
-$('#language').onchange=e=>{language=e.target.value;document.documentElement.lang=language==='zh'?'zh-Hant':language;document.querySelectorAll('[data-open]').forEach(b=>b.textContent=copy[language][['welcome','leisure','gallery'].indexOf(b.dataset.open)]);$('#close').textContent='✕ '+copy[language][3];motion()};
+function applyLanguage(value){
+ language=Object.hasOwn(copy,value)?value:'en';document.documentElement.lang=language==='zh'?'zh-Hant':language;
+ document.title=t('Pei’s Little Art House');
+ localize(document.querySelector('header'));localize(document.querySelector('main'));localize(document.querySelector('footer'));
+ document.querySelectorAll('[data-open]').forEach(b=>b.textContent=copy[language][['welcome','leisure','gallery'].indexOf(b.dataset.open)]);
+ $('#close').textContent='✕ '+copy[language][3];$('#close').setAttribute('aria-label',copy[language][3]);motion();
+ document.dispatchEvent(new Event('pei-language-change'));
+}
+try{language=localStorage.getItem('pei-language')||'en'}catch{}
+$('#language').value=Object.hasOwn(copy,language)?language:'en';applyLanguage($('#language').value);
+$('#language').onchange=e=>{applyLanguage(e.target.value);try{localStorage.setItem('pei-language',language)}catch{}};
 const ids=[26,16,22,24,6,29,18,12,33,35,37,9];
 const panel=$('#panel'),content=$('#content');
 function openSection(section){if(section==='leisure'){openDiaryScene();return}panel.dataset.section=section;content.innerHTML='';
@@ -13,9 +23,9 @@ function save(){try{localStorage.setItem('pei-diary-v10',JSON.stringify({name:na
 function draw(){area.replaceChildren();stickers.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s;b.setAttribute('aria-label','Remove decoration '+(i+1));b.onclick=()=>{stickers.splice(i,1);draw();save()};area.append(b)})}draw();name.oninput=save;note.oninput=save;
 ['🌸','🍃','⭐','💛','☕','🦋'].forEach(s=>{const b=document.createElement('button');b.textContent=s;b.setAttribute('aria-label','Add '+s+' decoration');b.onclick=()=>{if(stickers.length<12){stickers.push(s);draw();save()}else $('#save-state').textContent='Your page has 12 decorations. Remove one to add another.'};$('#sticker-options').append(b)});
 $('#coffee').onclick=()=>{$('#coffee-cup').hidden=false;$('#coffee').textContent='☕ Coffee is ready';$('#coffee').disabled=true};
-}else{content.innerHTML=`<div class="page-heading"><small>THE PEI DRAWS COLLECTION</small><h2>A gallery of little wonders</h2><p>Artwork to pause with, wander through, and return to.</p></div><div class="featured"><button class="feature-image" data-art="26"><img src="assets/work-26.jpg" alt="Featured artwork by Pei"></button><div><small>IN THE SPOTLIGHT</small><h3>Featured artwork</h3><p>A closer look at one piece from Pei’s portfolio.</p><button data-art="26">Explore the artwork ↗</button><p class="editor-note">Artwork title and story to be added.</p></div></div><div class="collection-heading"><h3>From the collection</h3><span>12 pieces · Select a piece to look closer</span></div><div class="portfolio-grid">${ids.map((id,i)=>`<button data-art="${id}"><img loading="lazy" src="assets/work-${id}.jpg" alt="Pei portfolio piece ${i+1}"><span>Portfolio ${String(i+1).padStart(2,'0')} <b>↗</b></span></button>`).join('')}</div><div id="art-detail" hidden><button id="art-back">← Back to collection</button><img id="art-full" alt="Selected artwork by Pei"></div>`;
+}else{content.innerHTML=`<div class="page-heading"><small>THE PEI DRAWS COLLECTION</small><h2>A gallery of little wonders</h2><p>Artwork to pause with, wander through, and return to.</p></div><div class="featured"><button class="feature-image" data-art="26"><img src="assets/work-26.jpg" alt="Featured artwork by Pei"></button><div><small>IN THE SPOTLIGHT</small><h3>Featured artwork</h3><p>A closer look at one piece from Pei’s portfolio.</p><button data-art="26">Explore the artwork ↗</button><p class="editor-note">Artwork title and story to be added.</p></div></div><div class="collection-heading"><h3>From the collection</h3><span>12 pieces · Select a piece to look closer</span></div><div class="portfolio-grid">${ids.map((id,i)=>`<button data-art="${id}"><img loading="lazy" src="assets/work-${id}.jpg" alt="${t('Pei portfolio piece {n}',{n:i+1})}"><span>${t('Portfolio {n}',{n:String(i+1).padStart(2,'0')})} <b>↗</b></span></button>`).join('')}</div><div id="art-detail" hidden><button id="art-back">← Back to collection</button><img id="art-full" alt="Selected artwork by Pei"></div>`;
 content.querySelectorAll('[data-art]').forEach(b=>b.onclick=()=>{$('#art-full').src=`assets/work-${b.dataset.art}.jpg`;$('#art-detail').hidden=false;$('#art-back').focus()});$('#art-back').onclick=()=>{$('#art-detail').hidden=true};}
-if(!panel.open)panel.showModal();panel.scrollTop=0;setupReview(section);}
+if(!panel.open)panel.showModal();panel.scrollTop=0;setupReview(section);localize(content);}
 document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{b.classList.add('opening');setTimeout(()=>{b.classList.remove('opening');openSection(b.dataset.open)},140)});$('#close').onclick=()=>panel.close();
 
 function setupReview(section){

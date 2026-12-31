@@ -7,8 +7,8 @@
  dispose();
  const toolbar=document.querySelector('.panel-toolbar');
  const host=document.createElement('div');host.className='drink-service';
- host.innerHTML=`<button class="order-bell" type="button" aria-label="Order a drink" aria-expanded="false" aria-controls="drink-menu" title="Order a drink"><svg viewBox="0 0 64 56" aria-hidden="true"><defs><radialGradient id="bell-brass" cx="35%" cy="25%"><stop stop-color="#fff0be"/><stop offset=".65" stop-color="#d4ad67"/><stop offset="1" stop-color="#ad7c43"/></radialGradient></defs><path d="M12 40c0-25 40-25 40 0Z" fill="url(#bell-brass)" stroke="#956b40" stroke-width="1.7"/><path d="M28 14h8M32 14v6M9 42h46l3 5H6Z" fill="#c69c60" stroke="#956b40" stroke-width="2" stroke-linecap="round"/><path d="M19 34q1-9 10-11" fill="none" stroke="#fff2ca" stroke-width="3" stroke-linecap="round"/></svg></button><div id="drink-menu" class="drink-menu" hidden><p>A little refreshment?</p><div class="drink-options">${Object.entries(drinks).map(([id,d])=>`<button type="button" data-drink="${id}" aria-label="Order ${d.name.toLowerCase()}"><img src="${d.src}" alt=""><span>${d.name}</span></button>`).join('')}</div></div><span class="drink-status" role="status" aria-live="polite"></span>`;
- toolbar.prepend(host);
+ host.innerHTML=`<button class="order-bell" type="button" aria-label="Order a drink" aria-expanded="false" aria-controls="drink-menu" title="Order a drink"><svg viewBox="0 0 64 56" aria-hidden="true"><defs><radialGradient id="bell-brass" cx="35%" cy="25%"><stop stop-color="#fff0be"/><stop offset=".65" stop-color="#d4ad67"/><stop offset="1" stop-color="#ad7c43"/></radialGradient></defs><path d="M12 40c0-25 40-25 40 0Z" fill="url(#bell-brass)" stroke="#956b40" stroke-width="1.7"/><path d="M28 14h8M32 14v6M9 42h46l3 5H6Z" fill="#c69c60" stroke="#956b40" stroke-width="2" stroke-linecap="round"/><path d="M19 34q1-9 10-11" fill="none" stroke="#fff2ca" stroke-width="3" stroke-linecap="round"/></svg></button><div id="drink-menu" class="drink-menu" hidden><p>A little refreshment?</p><div class="drink-options">${Object.entries(drinks).map(([id,d])=>`<button type="button" data-drink="${id}" aria-label="${t('Order {drink}',{drink:language==='en'?d.name.toLowerCase():t(d.name)})}"><img src="${d.src}" alt=""><span>${t(d.name)}</span></button>`).join('')}</div></div><span class="drink-status" role="status" aria-live="polite"></span>`;
+ toolbar.prepend(host);localize(host);
  const bell=host.querySelector('.order-bell'),menu=host.querySelector('.drink-menu'),status=host.querySelector('.drink-status'),choices=[...host.querySelectorAll('[data-drink]')];
  let current=null,busy=false,closed=false,overlay=null;
  const animations=new Set();
@@ -23,7 +23,8 @@
  host.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){e.preventDefault();e.stopPropagation();toggle(false);bell.focus()}},{signal:abort.signal});
  function alive(){if(closed||!cup.isConnected||!panel.open||panel.dataset.section!=='leisure')throw new Error('Serving cancelled')}
  function state(value){host.dataset.state=value;}
- function setDrink(id){const d=drinks[id];cup.querySelector('img').src=d.src;cup.querySelector('img').alt=`Watercolour ${d.name.toLowerCase()}`;cup.dataset.drink=id;cup.setAttribute('aria-label',d.name+' on the table');}
+ function drinkName(id){return language==='en'?drinks[id].name.toLowerCase():t(drinks[id].name)}
+ function setDrink(id){const d=drinks[id];cup.querySelector('img').src=d.src;cup.querySelector('img').alt=t('Watercolour {drink}',{drink:drinkName(id)});cup.dataset.drink=id;cup.setAttribute('aria-label',t('{drink} on the table',{drink:language==='en'?d.name:drinkName(id)}));}
  async function motion(el,frames,ms){alive();const a=el.animate(frames,{duration:reduced?80:ms,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});animations.add(a);try{await a.finished;alive()}finally{animations.delete(a)}}
  // Unlock this same audio element in the order gesture for mobile browsers.
  function unlockSound(){sound.volume=0;const p=sound.play();if(p)p.then(()=>{sound.pause();sound.currentTime=0;sound.volume=.55}).catch(()=>{sound.volume=.55})}
@@ -50,7 +51,7 @@
  return {group,paw,art,cover,away:`translate(0,${-targetY-r.height-80}px)`,hover:'translate(0,-14px)',rest:'translate(0,0)'};
  }
  async function collect(){
- state('collecting');status.textContent='Rabbit is clearing your drink…';
+ state('collecting');status.textContent=t('Rabbit is clearing your drink…');
  const s=stage(current);s.cover.hidden=false;s.art.style.visibility='hidden';
  await motion(s.group,[{transform:s.away},{transform:s.rest}],850);
  s.cover.hidden=true;s.art.style.visibility='';
@@ -59,20 +60,20 @@
  overlay.remove();overlay=null;cup.hidden=true;current=null;
  }
  async function serve(id){
- state('serving');status.textContent=`Rabbit is bringing your ${drinks[id].name.toLowerCase()}…`;
+ state('serving');status.textContent=t('Rabbit is bringing your {drink}…',{drink:drinkName(id)});
  const s=stage(id);
  await motion(s.group,[{transform:s.away},{transform:s.hover}],1050);
  await motion(s.group,[{transform:s.hover},{transform:s.rest}],300);
  current=id;s.cover.hidden=false;s.art.style.visibility='hidden';knock();state('placed');
  await motion(s.group,[{transform:s.rest},{transform:s.rest}],260);
  await motion(s.group,[{transform:s.rest},{transform:s.away}],800);
- cup.style.visibility='';overlay.remove();overlay=null;status.textContent=`Your ${drinks[id].name.toLowerCase()} is served. Enjoy!`;
+ cup.style.visibility='';overlay.remove();overlay=null;status.textContent=t('Your {drink} is served. Enjoy!',{drink:drinkName(id)});
  }
  async function order(id){
  if(busy)return;
- if(id===current){toggle(false);bell.focus();status.textContent=`Your ${drinks[id].name.toLowerCase()} is already on the table.`;return}
+ if(id===current){toggle(false);bell.focus();status.textContent=t('Your {drink} is already on the table.',{drink:drinkName(id)});return}
  busy=true;content.scrollTop=0;content.style.overflowY='hidden';choices.forEach(b=>b.disabled=true);bell.setAttribute('aria-busy','true');toggle(false);bell.focus();cup.style.pointerEvents='none';unlockSound();
- try{await preload;alive();if(current)await collect();await serve(id)}catch{if(!closed){cup.hidden=!current;cup.style.visibility='';status.textContent='Please ring the bell to try again.'}}finally{
+ try{await preload;alive();if(current)await collect();await serve(id)}catch{if(!closed){cup.hidden=!current;cup.style.visibility='';status.textContent=t('Please ring the bell to try again.')}}finally{
  overlay?.remove();overlay=null;busy=false;unlockScroll();if(!closed){state('idle');choices.forEach(b=>{b.disabled=false;b.setAttribute('aria-pressed',String(b.dataset.drink===current))});bell.removeAttribute('aria-busy');cup.style.pointerEvents=''}
  }
  }
